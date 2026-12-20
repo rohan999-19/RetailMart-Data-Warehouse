@@ -1,0 +1,51 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# AWS credentials
+.aws/
+credentials
+credentials.csv
+aws_credentials.csv
+*accessKeys.csv
+
+# Sensitive configuration
+config.local.json
+secrets.json
+secrets.py
+
+# Oracle credentials and wallets
+wallet/
+*.pem
+*.key
+*.p12
+*.sso
+
+# Log files
+*.log
+
+# VS Code settings
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Large raw datasets
+*.csv
+*.zip
+
+# Allow sample datasets
+!data/sample/*.csv
+

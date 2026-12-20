@@ -1,0 +1,94 @@
+{
+  "Comment": "RetailMart Automated Sales Processing Workflow",
+  "QueryLanguage": "JSONPath",
+  "StartAt": "ProcessSalesCSV",
+  "States": {
+    "ProcessSalesCSV": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:463771485703:function:lambdarohanretailmart",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "Next": "ValidateProcessingResult",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "SendFailureNotification"
+        }
+      ]
+    },
+    "ValidateProcessingResult": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Variable": "$.statusCode",
+              "IsPresent": true
+            },
+            {
+              "Variable": "$.statusCode",
+              "NumericEquals": 200
+            },
+            {
+              "Variable": "$.files[0]",
+              "IsPresent": true
+            }
+          ],
+          "Next": "SendOracleLoadRequest"
+        }
+      ],
+      "Default": "ValidationFailed"
+    },
+    "ValidationFailed": {
+      "Type": "Pass",
+      "Result": {
+        "Error": "CSVValidationFailed",
+        "Cause": "Lambda did not return a successful file processing result"
+      },
+      "ResultPath": "$.error",
+      "Next": "SendFailureNotification"
+    },
+    "SendOracleLoadRequest": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sqs:sendMessage",
+      "Parameters": {
+        "QueueUrl": "https://sqs.us-east-1.amazonaws.com/463771485703/RetailMart-Oracle-Load-Queue",
+        "MessageBody.$": "States.JsonToString($)"
+      },
+      "Next": "ProcessingSuccess",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "SendFailureNotification"
+        }
+      ]
+    },
+    "ProcessingSuccess": {
+      "Type": "Succeed"
+    },
+    "SendFailureNotification": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:us-east-1:463771485703:RetailMart-Failure-Alerts",
+        "Subject": "RetailMart Pipeline Failure Alert",
+        "Message.$": "States.Format('RetailMart Pipeline Failed. Error details: {}', States.JsonToString($.error))"
+      },
+      "Next": "ProcessingFailed"
+    },
+    "ProcessingFailed": {
+      "Type": "Fail",
+      "Error": "RetailMartPipelineFailure",
+      "Cause": "Sales CSV processing failed"
+    }
+  }
+}
