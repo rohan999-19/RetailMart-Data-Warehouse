@@ -43,6 +43,8 @@ AWS SNS provides failure notifications for configured workflow errors.
 
 Detailed architecture: [View Architecture Diagram](docs/architecture.md)
 
+![RetailMart Architecture](docs/architecture.png)
+
 ## Data Warehouse Design
 
 The warehouse follows a star schema architecture.
