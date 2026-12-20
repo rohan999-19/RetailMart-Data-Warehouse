@@ -194,10 +194,30 @@ python python/sqs_oracle_consumer.py
 Provide the required Oracle connection details and credentials securely.
 
 ## Implementation Screenshots
+### Amazon S3 - Raw Data Storage
+![Amazon S3](docs/screenshots/aws-raw-csv.png)
 
-Project implementation screenshots are available in the following directory:
+### AWS Lambda
+![AWS Lambda](docs/screenshots/aws-lambda.png)
 
-[View Project Screenshots](docs/screenshots/)
+### Amazon EventBridge
+![EventBridge](docs/screenshots/aws-eventbridge.png)
+
+### AWS Step Functions
+![Step Functions](docs/screenshots/aws-step-functions.png)
+
+### Python and Oracle Connectivity
+![Python Oracle](docs/screenshots/connection-python.png)
+
+### Oracle Data Warehouse
+![Oracle Output 1](docs/screenshots/ss1.png)
+
+![Oracle Output 2](docs/screenshots/ss2.png)
+
+![Oracle Output 3](docs/screenshots/ss3.png)
+
+![Oracle Output 4](docs/screenshots/ss4.png)
+
 
 ## Security
 
